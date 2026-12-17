@@ -27,12 +27,12 @@
 | F-PRICING-001 | 일반 등급에는 모든 화면에서 정가가 보인다 | `catalog/templatetags/member.py:member_price`<br>`catalog/shop_views.py:product_detail`<br>`catalog/shop_views.py:cart_view`<br>`catalog/shop_views.py:order_create`<br>`templates/catalog/product_list.html` | T-PRICING-001-FUNC-001 → test_p1_basic_sees_list_price | P1 |
 | F-PRICING-002 | 골드 회원가는 정가에서 할인율만큼 깎고 10원 미만을 버린 값이다 | `catalog/templatetags/member.py:member_price`<br>`catalog/shop_views.py:product_detail`<br>`catalog/shop_views.py:cart_view`<br>`catalog/shop_views.py:order_create`<br>`templates/catalog/product_list.html`<br>`templates/catalog/product_detail.html`<br>`templates/catalog/cart.html`<br>`templates/catalog/order_complete.html` | T-PRICING-002-FUNC-001 → test_p2_gold_price_floors_to_ten | P2 |
 | F-PRICING-003 | 줄 금액은 단가 × 수량이고, 합계는 줄 금액을 더한 값이다 | `catalog/shop_views.py:cart_view`<br>`catalog/shop_views.py:order_create`<br>`catalog/shop_views.py:order_complete`<br>`templates/catalog/cart.html`<br>`templates/catalog/order_complete.html` | T-PRICING-003-FUNC-001 → test_p3_line_total_and_order_total | P3 |
-| F-PRICING-004 | 헤더 배너의 할인율은 실제로 적용하는 할인율과 같다 | `templates/partials/header_extra.html`<br>`catalog/templatetags/member.py:member_rate`(수정에서 추가 예정)<br>`catalog/context_processors.py:member`<br>`templates/reservations/new.html`(배너가 그려지는 예약 화면)<br>`templates/reservations/done.html`(배너가 그려지는 예약 완료 화면) | T-PRICING-004-FUNC-001 → test_p4_banner_matches_rate | P4 |
+| F-PRICING-004 | 헤더 배너의 할인율은 실제로 적용하는 할인율과 같다 | `templates/partials/header_extra.html`<br>`catalog/templatetags/member.py:member_rate`<br>`catalog/context_processors.py:member`<br>`templates/reservations/new.html`(배너가 그려지는 예약 화면)<br>`templates/reservations/done.html`(배너가 그려지는 예약 완료 화면) | T-PRICING-004-FUNC-001 → test_p4_banner_matches_rate | P4 |
 | F-PRICING-005 | 장바구니 단가도 상세 화면의 회원가와 같다 | `catalog/shop_views.py:cart_view`<br>`catalog/shop_views.py:product_detail`<br>`catalog/shop_views.py:order_create` | T-PRICING-005-REG-001 → test_c1_cart_unit_equals_detail_price | C1 |
 | F-PRICING-006 | 할인율 설정만 바꾸면 다섯 화면이 모두 따라간다 | `bakery/settings.py`(값만 읽음)<br>`catalog/templatetags/member.py:member_price`<br>`catalog/shop_views.py:product_detail`<br>`catalog/shop_views.py:cart_view`<br>`catalog/shop_views.py:order_create`<br>`templates/partials/header_extra.html` | T-PRICING-006-REG-001 → test_g1_five_screens_follow_setting | G1 |
-| F-PRICING-007 | 할인율은 설정 한 곳에서만 읽고 화면 코드에 숫자를 적지 않는다 | `catalog/templatetags/member.py:member_rate`(수정에서 추가 예정)<br>`catalog/shop_views.py`<br>`templates/partials/header_extra.html` | T-PRICING-007-REG-001 → test_g2_one_setting_read_no_hardcoding | G2 |
+| F-PRICING-007 | 할인율은 설정 한 곳에서만 읽고 화면 코드에 숫자를 적지 않는다 | `catalog/templatetags/member.py:member_rate`<br>`catalog/shop_views.py`<br>`templates/partials/header_extra.html` | T-PRICING-007-REG-001 → test_g2_one_setting_read_no_hardcoding | G2 |
 
-- 문제 2 수정 파일 3개 중 `templates/partials/header_extra.html`은 아래 「공용」이라 고치면 전부 돌린다. 수정 뒤 `member` 태그를 `header_extra.html`이 불러오면 모든 화면이 쓰게 되므로 아래 템플릿 태그 안내를 고친다.
+- 문제 2 수정 파일 3개 중 `templates/partials/header_extra.html`은 아래 「공용」이라 고치면 전부 돌린다(문제 2 수정 때 실제로 `manage.py test` 전체를 돌렸다).
 
 ## 문제 3 기능 (2단계 분석에서 채움 — 테스트 칸은 3단계에 채운다)
 
@@ -59,5 +59,7 @@
 | 공용 | `bakery/settings.py` |
 | 공용 | `bakery/urls.py` |
 | 공용 | `bakery/diagnostics.py` |
+| 공용 | `catalog/templatetags/member.py:member_rate` · `member_price` |
 
-- 템플릿 태그 `catalog/templatetags/member.py` · `bakery_format.py`는 화면마다 `{% load %}`가 달라(`member`는 `product_list.html`만, `bakery_format`은 목록 · 상세 · 장바구니 · 주문 완료) 모든 화면이 쓰지 않는다. 공용이 아니라 쓰는 화면의 기능 행에 넣는다(문제 2에서 채운다).
+- 문제 2 수정으로 `catalog/templatetags/member.py`는 공용 `header_extra.html`이 `{% load member %}`로 불러 모든 화면이 실행한다. 그래서 위 「공용」 표에 더했다(`member_rate` · `member_price`).
+- `catalog/templatetags/bakery_format.py`는 화면마다 `{% load %}`가 달라(목록 · 상세 · 장바구니 · 주문 완료) 모든 화면이 쓰지 않는다. 공용이 아니라 쓰는 화면의 기능 행에 넣는다.
